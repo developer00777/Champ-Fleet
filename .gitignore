@@ -1,0 +1,21 @@
+# Your machine-specific config (copy fleet.example.json -> fleet.json)
+fleet.json
+# Generated from settings.template.json at run time (contains absolute paths)
+settings.json
+
+# Runtime data: run logs, chat transcripts, worker sessions, locks, deploy state, Edge profile
+state/
+app/state.json
+
+# Other projects that may live next to the fleet
+intent-bot/
+
+# Python / editor noise
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+*.log
+Thumbs.db
+desktop.ini

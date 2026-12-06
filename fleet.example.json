@@ -1,0 +1,135 @@
+{
+  "owner": "Your Name",
+  "android_avd": "champ_pixel",
+  "vault": "C:\\Users\\YOU\\Documents\\YourVault",
+  "worktree_root": "C:\\Users\\YOU\\.fleet-wt",
+  "model": "sonnet",
+  "max_parallel": 3,
+  "poll_seconds": 8,
+  "lanes": [
+    "Triage",
+    "Ready",
+    "Running",
+    "Blocked",
+    "Review",
+    "Deploy approval",
+    "Done"
+  ],
+  "boards": {
+    "aws": {
+      "file": "Kanban/AWS Lab Env Board.md",
+      "title": "AWS Lab Env Board",
+      "area": "[[Lab and Experiments]]"
+    },
+    "mobile": {
+      "file": "Kanban/Mobile Env Board.md",
+      "title": "Mobile Env Board",
+      "area": "[[Lab and Experiments]]"
+    },
+    "web": {
+      "file": "Kanban/Web Env Board.md",
+      "title": "Web Env Board",
+      "area": "[[Developer Tools]]"
+    }
+  },
+  "projects": {
+    "aws-lab": {
+      "board": "aws",
+      "note": "AWS Local Lab",
+      "path": "C:\\Users\\YOU\\aws-local-lab"
+    },
+    "mobile": {
+      "board": "mobile",
+      "note": "Mobile App",
+      "path": "C:\\Users\\YOU\\projects\\mobile_app"
+    },
+    "site": {
+      "board": "web",
+      "note": "Website",
+      "path": "C:\\Users\\YOU\\projects\\website"
+    }
+  },
+  "workers": {
+    "orchestrator": {
+      "kind": "router",
+      "boards": [
+        "aws",
+        "mobile",
+        "web"
+      ],
+      "lane": "Ready",
+      "unassigned": true
+    },
+    "reviewer": {
+      "kind": "reviewer",
+      "boards": [
+        "aws",
+        "mobile",
+        "web"
+      ],
+      "lane": "Review"
+    },
+    "cf-deployer": {
+      "kind": "deployer",
+      "boards": [
+        "mobile",
+        "web"
+      ],
+      "lane": "Deploy approval"
+    },
+    "aws-infra": {
+      "kind": "coder",
+      "boards": [
+        "aws"
+      ]
+    },
+    "aws-backend": {
+      "kind": "coder",
+      "boards": [
+        "aws"
+      ]
+    },
+    "aws-qa": {
+      "kind": "coder",
+      "boards": [
+        "aws"
+      ]
+    },
+    "flutter-dev": {
+      "kind": "coder",
+      "boards": [
+        "mobile"
+      ]
+    },
+    "flutter-ui": {
+      "kind": "coder",
+      "boards": [
+        "mobile"
+      ]
+    },
+    "mobile-qa": {
+      "kind": "coder",
+      "boards": [
+        "mobile"
+      ]
+    },
+    "web-frontend": {
+      "kind": "coder",
+      "boards": [
+        "web"
+      ]
+    },
+    "web-backend": {
+      "kind": "coder",
+      "boards": [
+        "web"
+      ]
+    },
+    "web-qa": {
+      "kind": "coder",
+      "boards": [
+        "web"
+      ]
+    }
+  }
+}

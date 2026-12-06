@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Champ Fleet shim: run flutter from the Linux SDK inside WSL (Windows Smart App Control blocks the Windows Flutter SDK).
+dir="$(pwd -W 2>/dev/null || pwd)"
+MSYS_NO_PATHCONV=1 exec wsl.exe -d Ubuntu --cd "$dir" --exec bash -c '. "$HOME/.champ-fleet-env"; exec flutter "$@"' flutter "$@"
