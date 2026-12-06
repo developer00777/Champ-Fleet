@@ -117,7 +117,7 @@ def try_merge(card, info):
         return "no commits on the branch; nothing to merge"
     if fl.git(repo, "status", "--porcelain") or fl.git(repo, "rev-parse", "--abbrev-ref", "HEAD") != base:
         return f"left unmerged (main checkout is dirty or not on {base}). Merge later: git -C \"{repo}\" merge --no-ff {branch}"
-    r = subprocess.run(["git", "-C", repo, "merge", "--no-ff", "-m", f"Merge {branch}: {card['title'][:60]}", branch],
+    r = subprocess.run(["git", "-C", repo, "merge", "--no-ff", "-m", f"Merge {branch}: {card['title'][:60]}", branch], stdin=subprocess.DEVNULL,
                        capture_output=True, text=True)
     if r.returncode:
         fl.git(repo, "merge", "--abort")
@@ -280,8 +280,32 @@ def banner():
 
 
 # ---------------------------------------------------------------- loops
+CMD_IN = None  # private, non-inheritable copy of the app's command pipe (service mode)
+
+
+def detach_stdin():
+    """Service mode: keep the app's command pipe for ourselves and give every child process NUL as stdin.
+
+    Child programs inherit the worker's stdin. When it is the app's pipe and stdin_reader is blocked reading it,
+    Windows serialises handle queries on that pipe, so programs that probe stdin at startup (Git for Windows,
+    MSYS tools) hang forever. With NUL as the inherited stdin, nothing can block on our pipe.
+    """
+    global CMD_IN
+    fd = os.dup(0)
+    os.set_inheritable(fd, False)
+    CMD_IN = os.fdopen(fd, "r", encoding="utf-8", errors="replace")
+    nul = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(nul, 0)
+    os.close(nul)
+    if os.name == "nt":
+        import ctypes
+        import msvcrt
+        ctypes.windll.kernel32.SetStdHandle(-10, msvcrt.get_osfhandle(0))  # STD_INPUT_HANDLE -> NUL
+    sys.stdin = open(os.devnull, "r")
+
+
 def stdin_reader():
-    for line in sys.stdin:
+    for line in (CMD_IN or sys.stdin):
         try:
             cmd = json.loads(line).get("cmd")
         except json.JSONDecodeError:
@@ -377,6 +401,7 @@ def main():
         sys.exit(2)
     atexit.register(fl.release_lock, NAME)
     if SERVICE:
+        detach_stdin()
         service_loop()
     else:
         terminal_loop()
